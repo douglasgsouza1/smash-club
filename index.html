@@ -46,6 +46,9 @@ header p{margin:10px 0 0;color:#4a5a52;max-width:56ch}
 .stat b{display:block;font:700 24px Outfit,sans-serif;color:#cc0058}
 .stat span{font-size:13px;color:#4a5a52}
 .login{min-height:36px;padding:0 14px;font-size:14px;margin-top:8px;border-color:#00543b;color:#00543b}
+.notadm .admonly{display:none!important}
+.admchips{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}.admchips span{display:inline-flex;align-items:center;gap:6px;background:var(--sand);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px}.admchips button{min-height:30px;padding:0 10px;font-size:13px}
+#admNew{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;flex:1 1 220px}
 .viewer button[data-lk],.viewer .lform,.viewer .confirm,.viewer #courts,.viewer .cfg{display:none!important}
 .viewer input:disabled,.viewer select:disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink)}
 .sync{font-size:13px!important;font-weight:600;color:#00543b!important;margin-top:8px!important}.sync::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#03944b;margin-right:6px;vertical-align:middle}.sync[data-s=w]::before{background:#cc0058}
@@ -259,7 +262,7 @@ tr.top td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
     <h2 id="lchamp">Ranking da liga</h2>
     <p class="note">Cada etapa é identificada pela data do jogo, então o mesmo mês pode ter várias etapas. Ao fim de cada torneio, escolha qual Super lançar e some os pontos.</p>
     <div class="pts"><div><b>100</b>1º lugar</div><div><b>80</b>2º lugar</div><div><b>50</b>3º lugar</div><div><b>25</b>demais participantes</div><div><b>x2</b>última liga</div></div>
-    <div class="lform">
+    <div class="lform admonly">
       <h3>Considerar no ranking</h3>
       <label class="chk"><input type="checkbox" id="cnt-s12" data-cnt="s12"> Pontuação do Super 12</label>
       <label class="chk"><input type="checkbox" id="cnt-s8" data-cnt="s8"> Pontuação do Super 8</label>
@@ -272,6 +275,13 @@ tr.top td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
       <label class="chk"><input type="checkbox" id="ldbl"> Pontuação dobrada (última liga)</label>
       <button class="main" id="btnLanc">Lançar etapa no ranking</button>
       <button id="btnLCopy">Copiar ranking</button>
+    </div>
+    <div class="lform admonly">
+      <h3>Administradoras</h3>
+      <p class="note" style="flex-basis:100%;margin:0">Podem excluir, substituir e dobrar etapas, tirar etapas da conta e cadastrar outras administradoras. Quem entra com qualquer conta Google edita os campeonatos e lança etapas novas.</p>
+      <div class="admchips" id="admList"></div>
+      <input type="email" id="admNew" placeholder="email@gmail.com" autocomplete="off" aria-label="E-mail da nova administradora">
+      <button id="admAdd">Adicionar</button>
     </div>
     <div class="confirm" id="lconfirm"><p id="lcText"></p><button class="main" id="lcYes">Confirmar</button><button id="lcNo">Cancelar</button></div>
     <p id="lmsg" role="status" style="font-weight:600;min-height:1.5em;margin:10px 0 0;color:var(--acc)"></p>
@@ -615,7 +625,7 @@ function renderLeague(){
   const {L,rows}=leagueRows();
   ['s12','s8','liga'].forEach(k=>$('cnt-'+k).checked=S.count[k]!==false);
   const all=[...S.league].sort((a,b)=>a.mes<b.mes?-1:a.mes>b.mes?1:(a.formato||'s12')<(b.formato||'s12')?-1:1);
-  $('etapas').innerHTML=all.map(e=>`<div class="et${counts(e)?'':' off'}"><h3>${esc(mesLabel(e.mes))}${e.dobro?'<span class="dbl">x2</span>':''}${counts(e)?'':'<span class="offtag">fora do ranking</span>'}</h3><p>${e.formato==='liga'?`Liga · Campeãs: ${esc(e.ordem[0])} e ${esc(e.ordem[1])}<br>Vice: ${esc(e.ordem[2])} e ${esc(e.ordem[3])}`:`${esc(fmtNome(e.formato))} · Campeã: ${esc(e.ordem[0])}<br>2º ${esc(e.ordem[1])} · 3º ${esc(e.ordem[2])}`}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="x" data-dbl="${esc(e.id)}">${e.dobro?'Tirar dobro':'Dobrar pontos'}</button><button class="x" data-off="${esc(e.id)}">${e.off?'Contar no ranking':'Não contar'}</button><button class="x" data-del="${esc(e.id)}">Excluir</button></div></div>`).join('');
+  $('etapas').innerHTML=all.map(e=>`<div class="et${counts(e)?'':' off'}"><h3>${esc(mesLabel(e.mes))}${e.dobro?'<span class="dbl">x2</span>':''}${counts(e)?'':'<span class="offtag">fora do ranking</span>'}</h3><p>${e.formato==='liga'?`Liga · Campeãs: ${esc(e.ordem[0])} e ${esc(e.ordem[1])}<br>Vice: ${esc(e.ordem[2])} e ${esc(e.ordem[3])}`:`${esc(fmtNome(e.formato))} · Campeã: ${esc(e.ordem[0])}<br>2º ${esc(e.ordem[1])} · 3º ${esc(e.ordem[2])}`}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="x admonly" data-dbl="${esc(e.id)}">${e.dobro?'Tirar dobro':'Dobrar pontos'}</button><button class="x admonly" data-off="${esc(e.id)}">${e.off?'Contar no ranking':'Não contar'}</button><button class="x admonly" data-del="${esc(e.id)}">Excluir</button></div></div>`).join('');
   if(!L.length){$('ltab').innerHTML='';$('lchamp').textContent='Ranking da liga';if(all.length)$('lmsg').textContent='Nenhuma etapa marcada para contar no ranking.';return}
   $('ltab').innerHTML='<thead><tr><th>Pos</th><th class="n">Jogadora</th><th>Pontos</th><th>Etapas</th><th>1º</th><th>2º</th><th>3º</th>'+L.map(e=>`<th>${esc(mesLabel(e.mes))} ${fmtCurto(e.formato)}${e.dobro?' x2':''}</th>`).join('')+'</tr></thead><tbody>'+
     rows.map((o,x)=>`<tr class="${x===0?'top':''}"><td class="pos">${x+1}º</td><td class="n">${esc(o.nome)}</td><td class="sal">${o.pts}</td><td>${o.et}</td><td>${o.c[0]}</td><td>${o.c[1]}</td><td>${o.c[2]}</td>${o.por.map(p=>`<td>${p??'-'}</td>`).join('')}</tr>`).join('')+'</tbody>';
@@ -638,6 +648,7 @@ function lancar(){
   const mes=$('lmes').value;const dobro=$('ldbl').checked;
   const same=e=>e.mes===mes&&(e.formato||'s12')===formato;
   const ex=S.league.find(same);
+  if(ex&&!isAdm){$('lmsg').textContent='Já existe uma etapa de '+nome+' em '+mesLabel(mes)+'. Só administradoras podem substituir uma etapa lançada.';return}
   const go=()=>{S.league=S.league.filter(e=>!same(e));const et={id:Date.now().toString(36),mes,dobro,formato,ordem};if(pos)et.pos=pos;S.league.push(et);save();renderLeague();$('ldbl').checked=false;$('lmsg').textContent='Etapa de '+mesLabel(mes)+' ('+nome+') lançada no ranking'+(dobro?' com pontuação dobrada.':'.')};
   if(ex)lask('Já existe uma etapa de '+nome+' em '+mesLabel(mes)+'. Substituir pela classificação atual?',go);else go();
 }
@@ -666,15 +677,16 @@ $('btnLCopy').onclick=async()=>{
   try{await navigator.clipboard.writeText(x);$('lmsg').textContent='Ranking copiado.'}catch(err){$('lmsg').textContent='Não foi possível copiar neste navegador.'}
 };
 renderAll();renderLeague();
-// ===== Nuvem: Firebase (qualquer pessoa vê; só a administradora edita) =====
+// ===== Nuvem: Firebase (todos veem; quem entra com Google edita; administradoras cuidam do ranking) =====
 const FBCFG={apiKey:"AIzaSyA71-F1e9Sf4osj7k3T8e14xKwLYTI1j2Q",authDomain:"smash-club-2026.firebaseapp.com",projectId:"smash-club-2026",storageBucket:"smash-club-2026.firebasestorage.app",messagingSenderId:"979122047501",appId:"1:979122047501:web:473f9797cef044891b2344"};
 const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':(v&&typeof v==='object')?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
 const clone=o=>JSON.parse(JSON.stringify(o));
-const known={};let fsdb=null,auth=null,admin=false,ready=false,timer=null,busy=false,waiting=5;
+const known={};let fsdb=null,auth=null,admin=false,isAdm=false,admins=[],ready=false,timer=null,busy=false,waiting=5;
 const setSt=(t,c)=>{const e=$('sync');e.textContent=t;e.dataset.s=c||''};
 const okId=id=>/^[A-Za-z0-9_-]+$/.test(id);
 const pieces=()=>{const p={'smash/torneio-s12':S.t.s12,'smash/torneio-s8':S.t.s8,'smash/torneio-liga':S.t.liga,'smash/config-geral':{count:S.count}};S.league.forEach(e=>{if(okId(e.id))p['etapas/'+e.id]=e});return p};
-const dirty=k=>{const p=pieces()[k];return admin&&ready&&p!==undefined&&canon(p)!==known[k]};
+const allowed=k=>k==='smash/config-geral'?isAdm:k.startsWith('etapas/')?(isAdm||known[k]==null):true;
+const dirty=k=>{const p=pieces()[k];return admin&&ready&&allowed(k)&&p!==undefined&&canon(p)!==known[k]};
 const ref=k=>{const[c,d]=k.split('/');return fsdb.collection(c).doc(d)};
 function rerender(){
   const a=document.activeElement,id=a&&a.id;
@@ -685,7 +697,7 @@ function rerender(){
 // modo visualização: trava os campos de edição para quem não é administradora
 const KEEP=new Set(['btnCopy','lgCopy','btnLCopy']);
 function lockUI(){
-  document.body.classList.toggle('viewer',!admin);
+  document.body.classList.toggle('viewer',!admin);document.body.classList.toggle('notadm',!isAdm);
   document.querySelectorAll('section input,section select,section button').forEach(e=>{
     if(KEEP.has(e.id))return;
     if(!admin){if(!e.disabled){e.dataset.lk='1';e.disabled=true}}
@@ -702,11 +714,11 @@ async function flush(){
   busy=true;
   try{
     const p=pieces();
-    for(const k in p){const c=canon(p[k]);if(known[k]!==c){await ref(k).set({json:JSON.stringify(p[k]),t:Date.now()});known[k]=c}}
-    for(const k of Object.keys(known)){if(k.startsWith('etapas/')&&!p[k]&&known[k]!=null){await ref(k).delete();known[k]=null}}
+    for(const k in p){const c=canon(p[k]);if(known[k]!==c&&allowed(k)){await ref(k).set({json:JSON.stringify(p[k]),t:Date.now()});known[k]=c}}
+    for(const k of Object.keys(known)){if(isAdm&&k.startsWith('etapas/')&&!p[k]&&known[k]!=null){await ref(k).delete();known[k]=null}}
     setSt('Salvo na nuvem','ok');
   }catch(e){
-    if(e&&e.code==='permission-denied'){admin=false;lockUI();setSt('Esta conta não tem permissão para editar','w')}
+    if(e&&e.code==='permission-denied'){setSt('Essa alteração não foi salva: só administradoras podem fazê-la.','w')}
     else{setSt('Sem conexão. Tentando salvar de novo...','w');timer=setTimeout(flush,5000)}
   }
   busy=false;
@@ -727,10 +739,18 @@ function loginUI(u){
   b.textContent=u?'Sair ('+(u.email||'conta Google')+')':'Entrar para editar';
 }
 async function checkAdmin(u){
-  if(!u){admin=false;lockUI();return}
-  try{await fsdb.collection('smash').doc('acesso').set({email:u.email||'',t:Date.now()});admin=true;lockUI();setSt('Você está editando. Tudo é salvo na nuvem.','ok');if(ready)flush()}
-  catch(e){admin=false;lockUI();setSt('Esta conta ('+(u.email||'')+') só pode visualizar.','w')}
+  if(!u){admin=false;isAdm=false;lockUI();renderAdmins();return}
+  admin=true;
+  try{await fsdb.collection('smash').doc('acesso').set({email:u.email||'',t:Date.now()});isAdm=true}catch(e){isAdm=false}
+  lockUI();renderAdmins();setSt(isAdm?'Você está editando como administradora.':'Você está editando. Tudo é salvo na nuvem.','ok');if(ready)flush()
 }
+function renderAdmins(){
+  const el=$('admList');if(!el)return;
+  el.innerHTML=admins.length?admins.map(e=>`<span>${esc(e)}<button type="button" data-adm="${esc(e)}">Remover</button></span>`).join(''):'<span>Nenhuma além da dona do sistema</span>';
+}
+async function saveAdmins(list){try{await fsdb.collection('smash').doc('admins').set({emails:list});$('lmsg').textContent='Administradoras atualizadas.'}catch(e){$('lmsg').textContent='Só administradoras podem alterar essa lista.'}}
+$('admAdd').onclick=()=>{const v=$('admNew').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){$('lmsg').textContent='Digite um e-mail válido.';return}if(admins.includes(v)){$('lmsg').textContent='Esse e-mail já é administrador.';return}$('admNew').value='';saveAdmins(admins.concat(v))};
+$('admList').addEventListener('click',e=>{const b=e.target.closest('[data-adm]');if(b)lask('Tirar '+b.dataset.adm+' das administradoras?',()=>saveAdmins(admins.filter(x=>x!==b.dataset.adm)))});
 lockUI();
 (()=>{
   if(!window.firebase){setSt('Sem conexão com a nuvem. Mostrando a última cópia deste aparelho.','w');return}
@@ -746,6 +766,7 @@ lockUI();
   watchDoc('smash/torneio-s12',d=>{S.t.s12=Object.assign(blank('s12'),d)});
   watchDoc('smash/torneio-s8',d=>{S.t.s8=Object.assign(blank('s8'),d)});
   watchDoc('smash/torneio-liga',d=>{S.t.liga=Object.assign(blankLiga(d.n||16),d)});
+  fsdb.collection('smash').doc('admins').onSnapshot(s=>{admins=s.exists&&Array.isArray(s.data().emails)?s.data().emails:[];renderAdmins()},()=>{});
   watchDoc('smash/config-geral',d=>{if(d.count&&typeof d.count==='object')S.count=Object.assign({s12:true,s8:true,liga:true},d.count)});
   let first=true;
   fsdb.collection('etapas').onSnapshot(q=>{
