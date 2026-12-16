@@ -426,7 +426,12 @@ function ask(text,fn){$('cText').textContent=text;pending=fn;$('confirm').classL
 $('cYes').onclick=()=>{$('confirm').classList.remove('on');const f=pending;pending=null;f&&f()};
 $('cNo').onclick=()=>{$('confirm').classList.remove('on');pending=null};
 
-document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b||b.dataset.tab===S.tab)return;S.tab=b.dataset.tab;if(F[S.tab])S.last=S.tab;save();renderAll();window.scrollTo(0,0)});
+const HASH={'#ranking':'rk','#liga':'liga','#super-12':'s12','#super-8':'s8'},TABH={rk:'#ranking',liga:'#liga',s12:'#super-12',s8:'#super-8'};
+const fromHash=()=>{const t=HASH[(location.hash||'').toLowerCase()];if(t&&t!==S.tab){S.tab=t;if(F[t])S.last=t;saveLocal();renderAll();window.scrollTo(0,0)}};
+const setHash=()=>{try{history.replaceState(null,'',TABH[S.tab]||location.pathname)}catch(e){}};
+if(HASH[(location.hash||'').toLowerCase()]){S.tab=HASH[location.hash.toLowerCase()];if(F[S.tab])S.last=S.tab}
+window.addEventListener('hashchange',fromHash);
+document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b||b.dataset.tab===S.tab)return;S.tab=b.dataset.tab;if(F[S.tab])S.last=S.tab;save();setHash();renderAll();window.scrollTo(0,0)});
 $('btnSort').onclick=()=>{
   if(!validate()){$('msg').textContent=`Preencha os ${FM().n} nomes, sem repetir nenhum.`;return}
   const has=Object.values(T().scores).some(s=>s&&(s[0]!==''||s[1]!==''));
